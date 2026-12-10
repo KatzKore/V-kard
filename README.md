@@ -1,6 +1,22 @@
 # V-Kard (`com.katzkore.vkard`)
 
+![V-Kard Feature Banner](store_assets/feature_graphic_1024x500.png)
+
 A modern, privacy-first Android digital business card application built with **Kotlin + Jetpack Compose + Material 3**. Share your complete vCard via **phone-to-phone NFC Host Card Emulation (HCE)**, an instant **QR code fallback**, or standard `.vcf` file export.
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="store_assets/screenshots/01_share_nfc_ready.png" width="180" alt="Share NFC Card"/><br/><sub><b>Share & NFC Tap</b></sub></td>
+    <td align="center"><img src="store_assets/screenshots/02_qr_fallback.png" width="180" alt="QR Fallback"/><br/><sub><b>QR Code Toggle</b></sub></td>
+    <td align="center"><img src="store_assets/screenshots/03_customize_studio.png" width="180" alt="Customize Studio"/><br/><sub><b>Card Studio</b></sub></td>
+    <td align="center"><img src="store_assets/screenshots/04_aurora_glass_theme.png" width="180" alt="Aurora Glass Theme"/><br/><sub><b>Themes & Layouts</b></sub></td>
+    <td align="center"><img src="store_assets/screenshots/05_edit_complete_vcard.png" width="180" alt="Edit vCard Info"/><br/><sub><b>Edit vCard Info</b></sub></td>
+  </tr>
+</table>
 
 ---
 
