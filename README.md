@@ -50,38 +50,6 @@ A modern, privacy-first Android digital business card application built with **K
 
 ---
 
-## Build Without Android Studio (CLI)
-
-Prerequisites: **JDK 17** and **Android SDK** (`local.properties` should point `sdk.dir` to your local Android SDK).
-
-```powershell
-# Run JVM unit tests
-.\gradlew.bat testDebugUnitTest
-
-# Build debug APK
-.\gradlew.bat assembleDebug
-
-# Build minified release APK and Play Store AAB
-.\gradlew.bat assembleRelease bundleRelease
-```
-
-## Open in Android Studio
-
-Open `f:\Personal\V-kard` directly in Android Studio (Ladybug / Meerkat or newer). The Gradle Wrapper (`8.13`) and Version Catalog are preconfigured.
-
----
-
-## Google Play Store Assets & Release Notes
-
-- Store-ready graphics are included in [`store_assets/`](store_assets/):
-  - `play_icon_512.png` (512×512 Hi-res Icon)
-  - `feature_graphic_1024x500.png` (1024×500 Feature Graphic)
-  - `screenshots/` (1080×1920 framed screenshots)
-- **Signing**: The `release` build type uses the debug signing config locally. Configure a release keystore in `app/build.gradle.kts` before uploading `app-release.aab` to Google Play Console.
-- **Target SDK**: Built against `android-34`; update `compileSdk`/`targetSdk` to `35` if Google Play Console requires API 35 at upload time.
-
----
-
 ## License & Attribution
 
 **Developed by Kathir ([skathir38](https://github.com/skathir38))**  
