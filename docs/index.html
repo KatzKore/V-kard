@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V-Kard — NFC Digital Business Card for Android</title>
+  <meta name="description" content="Share your complete vCard via phone-to-phone NFC Host Card Emulation (HCE), QR code fallback, and .vcf export with rich UI customization." />
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <a class="brand" href="index.html">
+        <img src="assets/logo.png" alt="V-Kard Logo" />
+        <span>V-Kard</span>
+      </a>
+      <nav class="nav-links">
+        <a href="index.html" class="active">Home</a>
+        <a href="#features">Features</a>
+        <a href="#screenshots">Screenshots</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/skathir38/V-kard" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <span class="pill">Android · NFC HCE · com.katzkore.vkard</span>
+        <h1>Tap Phones. Share Your Digital Business Card.</h1>
+        <p>
+          V-Kard turns your Android phone into a customizable NFC Type 4 Tag business card.
+          Share your full vCard 3.0 contact details on tap, flip for an instant QR code fallback,
+          or export standard <code>.vcf</code> files — with zero accounts and zero network tracking.
+        </p>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="https://github.com/skathir38/V-kard/releases/latest" target="_blank" rel="noopener">
+            Download Latest Release
+          </a>
+          <a class="btn btn-secondary" href="privacy.html">
+            Privacy Policy
+          </a>
+        </div>
+      </div>
+      <div class="hero-shot">
+        <img src="assets/screen_share.png" alt="V-Kard NFC Share Screen" />
+      </div>
+    </section>
+
+    <section id="features">
+      <h2 class="section-title">Built for Instant Contact Sharing</h2>
+      <p class="section-sub">Designed with Kotlin, Jetpack Compose, and Material 3.</p>
+      <div class="grid-3">
+        <div class="card">
+          <h3>Phone-to-Phone NFC (HCE)</h3>
+          <p>Emulates an NFC Forum Type 4 Tag serving a standard <code>text/vcard</code> NDEF record when unlocked and tapped.</p>
+        </div>
+        <div class="card">
+          <h3>Instant QR Code Fallback</h3>
+          <p>Tap your card to flip to a crisp, low-density vCard QR code scannable by any iPhone or Android camera.</p>
+        </div>
+        <div class="card">
+          <h3>Rich Card Studio</h3>
+          <p>7 curated presets, 5 card layouts, custom gradient colors &amp; angles, 5 surface patterns, and 4 typography styles.</p>
+        </div>
+        <div class="card">
+          <h3>Complete vCard 3.0 Info</h3>
+          <p>Store names, role, company, multiple typed phones &amp; emails, website, social profiles, address, birthday, bio, and photo.</p>
+        </div>
+        <div class="card">
+          <h3>Per-Field Privacy</h3>
+          <p>Toggle exactly which fields are shared over NFC/QR, and import or export standard <code>.vcf</code> backups anytime.</p>
+        </div>
+        <div class="card">
+          <h3>Zero Network Access</h3>
+          <p>No <code>INTERNET</code> permission, no cloud sync, no ads, and no analytics. Everything stays on your device.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="screenshots">
+      <h2 class="section-title">App Preview</h2>
+      <p class="section-sub">Clean Material 3 interface with live card customization.</p>
+      <div class="shots-grid">
+        <img src="assets/screen_share.png" alt="V-Kard Share Screen" />
+        <img src="assets/screen_studio.png" alt="V-Kard Card Studio" />
+        <img src="assets/screen_aurora.png" alt="V-Kard Aurora Glass Theme" />
+        <img src="assets/screen_edit.png" alt="V-Kard Edit Card Info" />
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a href="index.html">Home</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="https://github.com/skathir38/V-kard/blob/main/LICENSE" target="_blank" rel="noopener">License</a>
+        <a href="https://github.com/skathir38/V-kard/issues" target="_blank" rel="noopener">Support</a>
+      </div>
+      <p>Developed by Kathir (<a href="https://github.com/skathir38" target="_blank" rel="noopener">skathir38</a>) · Copyright &copy; 2026 KatzKore. All Rights Reserved.</p>
+    </div>
+  </footer>
+</body>
+</html>
