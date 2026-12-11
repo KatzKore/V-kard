@@ -52,7 +52,7 @@ A modern, privacy-first Android digital business card application built with **K
 
 ## License & Attribution
 
-**Developed by Kathir ([skathir38](https://github.com/skathir38))**  
+**Developed by Kathir**  
 **Copyright © 2026 KatzKore. All Rights Reserved.**
 
 Licensed under the **V-Kard Source & Distribution License** — see [`LICENSE`](LICENSE) for full terms (non-commercial personal/internal use only; no resale, commercial distribution, or rebranding without prior written permission).
