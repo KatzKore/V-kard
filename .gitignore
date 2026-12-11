@@ -10,6 +10,8 @@
 .cxx/
 *.jks
 *.keystore
+KeyPath/
+app/release/
 *.apk
 *.aab
 store_assets/raw_captures/
