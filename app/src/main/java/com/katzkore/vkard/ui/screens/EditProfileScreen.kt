@@ -34,6 +34,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -229,61 +230,63 @@ fun EditProfileScreen(
             }
         ) {
             profile.phones.forEach { phone ->
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        CompactField(
-                            value = phone.number,
-                            label = "${phone.type.displayLabel} Phone",
-                            keyboardType = KeyboardType.Phone,
-                            onValueChange = { v ->
-                                viewModel.updatePhone(phone.id) { it.copy(number = v) }
-                            },
-                            modifier = Modifier.weight(1f)
-                        )
-                        Switch(
-                            checked = phone.enabled,
-                            onCheckedChange = { checked ->
-                                viewModel.updatePhone(phone.id) { it.copy(enabled = checked) }
+                key(phone.id) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CompactField(
+                                value = phone.number,
+                                label = "${phone.type.displayLabel} Phone",
+                                keyboardType = KeyboardType.Phone,
+                                onValueChange = { v ->
+                                    viewModel.updatePhone(phone.id) { it.copy(number = v) }
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                            Switch(
+                                checked = phone.enabled,
+                                onCheckedChange = { checked ->
+                                    viewModel.updatePhone(phone.id) { it.copy(enabled = checked) }
+                                }
+                            )
+                            IconButton(onClick = { viewModel.removePhone(phone.id) }) {
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Remove phone")
                             }
-                        )
-                        IconButton(onClick = { viewModel.removePhone(phone.id) }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Remove phone")
                         }
-                    }
 
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        PhoneType.entries.forEach { type ->
-                            FilterChip(
-                                selected = phone.type == type,
-                                onClick = {
-                                    viewModel.updatePhone(phone.id) { it.copy(type = type) }
-                                },
-                                label = { Text(type.displayLabel) }
-                            )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            PhoneType.entries.forEach { type ->
+                                FilterChip(
+                                    selected = phone.type == type,
+                                    onClick = {
+                                        viewModel.updatePhone(phone.id) { it.copy(type = type) }
+                                    },
+                                    label = { Text(type.displayLabel) }
+                                )
+                            }
                         }
-                    }
 
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf(
-                            "+91" to "India (+91)",
-                            "+1" to "US (+1)",
-                            "+44" to "UK (+44)",
-                            "+971" to "UAE (+971)",
-                            "+65" to "SG (+65)"
-                        ).forEach { (code, label) ->
-                            val hasCode = phone.number.trim().startsWith(code)
-                            FilterChip(
-                                selected = hasCode,
-                                onClick = {
-                                    viewModel.updatePhone(phone.id) { entry ->
-                                        entry.copy(number = applyCountryCode(entry.number, code))
-                                    }
-                                },
-                                label = { Text(label) }
-                            )
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            listOf(
+                                "+91" to "India (+91)",
+                                "+1" to "US (+1)",
+                                "+44" to "UK (+44)",
+                                "+971" to "UAE (+971)",
+                                "+65" to "SG (+65)"
+                            ).forEach { (code, label) ->
+                                val hasCode = phone.number.trim().startsWith(code)
+                                FilterChip(
+                                    selected = hasCode,
+                                    onClick = {
+                                        viewModel.updatePhone(phone.id) { entry ->
+                                            entry.copy(number = applyCountryCode(entry.number, code))
+                                        }
+                                    },
+                                    label = { Text(label) }
+                                )
+                            }
                         }
                     }
                 }
@@ -301,40 +304,42 @@ fun EditProfileScreen(
             }
         ) {
             profile.emails.forEach { email ->
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        CompactField(
-                            value = email.address,
-                            label = "${email.type.displayLabel} Email",
-                            keyboardType = KeyboardType.Email,
-                            onValueChange = { v ->
-                                viewModel.updateEmail(email.id) { it.copy(address = v) }
-                            },
-                            modifier = Modifier.weight(1f)
-                        )
-                        Switch(
-                            checked = email.enabled,
-                            onCheckedChange = { checked ->
-                                viewModel.updateEmail(email.id) { it.copy(enabled = checked) }
-                            }
-                        )
-                        IconButton(onClick = { viewModel.removeEmail(email.id) }) {
-                            Icon(Icons.Rounded.DeleteOutline, contentDescription = "Remove email")
-                        }
-                    }
-
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        EmailType.entries.forEach { type ->
-                            FilterChip(
-                                selected = email.type == type,
-                                onClick = {
-                                    viewModel.updateEmail(email.id) { it.copy(type = type) }
+                key(email.id) {
+                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            CompactField(
+                                value = email.address,
+                                label = "${email.type.displayLabel} Email",
+                                keyboardType = KeyboardType.Email,
+                                onValueChange = { v ->
+                                    viewModel.updateEmail(email.id) { it.copy(address = v) }
                                 },
-                                label = { Text(type.displayLabel) }
+                                modifier = Modifier.weight(1f)
                             )
+                            Switch(
+                                checked = email.enabled,
+                                onCheckedChange = { checked ->
+                                    viewModel.updateEmail(email.id) { it.copy(enabled = checked) }
+                                }
+                            )
+                            IconButton(onClick = { viewModel.removeEmail(email.id) }) {
+                                Icon(Icons.Rounded.DeleteOutline, contentDescription = "Remove email")
+                            }
+                        }
+
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            EmailType.entries.forEach { type ->
+                                FilterChip(
+                                    selected = email.type == type,
+                                    onClick = {
+                                        viewModel.updateEmail(email.id) { it.copy(type = type) }
+                                    },
+                                    label = { Text(type.displayLabel) }
+                                )
+                            }
                         }
                     }
                 }

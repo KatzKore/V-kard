@@ -22,6 +22,9 @@ import com.katzkore.vkard.domain.model.VCardProfile
 import com.katzkore.vkard.domain.vcard.VCardSerializer
 import com.katzkore.vkard.domain.vcard.VCardTarget
 import com.katzkore.vkard.nfc.NfcAvailability
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -30,7 +33,13 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlin.time.Duration.Companion.milliseconds
 
 /**
  * Immutable UI state consumed by all V-Kard Compose screens.
@@ -67,39 +76,68 @@ class VKardViewModel(private val container: AppContainer) : ViewModel() {
     private val _uiState = MutableStateFlow(VKardUiState(nfcAvailability = _nfcAvailability.value))
     val uiState: StateFlow<VKardUiState> = _uiState.asStateFlow()
 
+    private val _pendingProfilePersist = MutableStateFlow<VCardProfile?>(null)
+
     private val _events = MutableSharedFlow<VKardUiEvent>(extraBufferCapacity = 8)
     val events: SharedFlow<VKardUiEvent> = _events.asSharedFlow()
 
     init {
         viewModelScope.launch {
+            val initialProfile = repo.profileFlow.first()
+            val initialQr = withContext(Dispatchers.Default) {
+                nfcBus.updateProfile(initialProfile)
+                VCardSerializer.serialize(initialProfile, VCardTarget.QR_CODE)
+            }
+            _uiState.update { current ->
+                current.copy(
+                    profile = initialProfile,
+                    qrVCardPayload = initialQr,
+                    isLoaded = true
+                )
+            }
+        }
+
+        viewModelScope.launch {
             combine(
-                repo.profileFlow,
                 repo.themeFlow,
                 _nfcAvailability,
                 nfcBus.tapCount,
                 nfcBus.lastTapTimestampMs,
                 nfcBus.nfcPayloadByteSize
             ) { values ->
-                val profile = values[0] as VCardProfile
-                val theme = values[1] as CardThemeConfig
-                val availability = values[2] as NfcAvailability
-                val taps = values[3] as Int
-                val lastTap = values[4] as Long?
-                val payloadSize = values[5] as Int
+                val theme = values[0] as CardThemeConfig
+                val availability = values[1] as NfcAvailability
+                val taps = values[2] as Int
+                val lastTap = values[3] as Long?
+                val payloadSize = values[4] as Int
 
-                VKardUiState(
-                    profile = profile,
-                    themeConfig = theme,
-                    nfcAvailability = availability,
-                    tapCount = taps,
-                    lastTapTimestampMs = lastTap,
-                    nfcPayloadByteSize = payloadSize,
-                    qrVCardPayload = VCardSerializer.serialize(profile, VCardTarget.QR_CODE),
-                    isLoaded = true
-                )
-            }.collectLatest { state ->
-                _uiState.value = state
-            }
+                _uiState.update { current ->
+                    current.copy(
+                        themeConfig = theme,
+                        nfcAvailability = availability,
+                        tapCount = taps,
+                        lastTapTimestampMs = lastTap,
+                        nfcPayloadByteSize = payloadSize
+                    )
+                }
+            }.collectLatest { }
+        }
+
+        @OptIn(FlowPreview::class)
+        viewModelScope.launch(Dispatchers.Default) {
+            _pendingProfilePersist
+                .filterNotNull()
+                .debounce(250.milliseconds)
+                .collectLatest { profile ->
+                    withContext(NonCancellable) {
+                        repo.saveProfile(profile)
+                    }
+                    nfcBus.updateProfile(profile)
+                    val qrPayload = VCardSerializer.serialize(profile, VCardTarget.QR_CODE)
+                    _uiState.update { current ->
+                        current.copy(qrVCardPayload = qrPayload)
+                    }
+                }
         }
     }
 
@@ -118,14 +156,16 @@ class VKardViewModel(private val container: AppContainer) : ViewModel() {
     }
 
     /**
-     * Updates and persists the [VCardProfile].
+     * Updates the in-memory [VCardProfile] synchronously and schedules debounced persistence.
      */
     fun updateProfile(transform: (VCardProfile) -> VCardProfile) {
-        val updated = transform(_uiState.value.profile)
-        viewModelScope.launch {
-            repo.saveProfile(updated)
-            nfcBus.updateProfile(updated)
+        var updatedProfile: VCardProfile? = null
+        _uiState.update { current ->
+            val updated = transform(current.profile)
+            updatedProfile = updated
+            current.copy(profile = updated)
         }
+        updatedProfile?.let { _pendingProfilePersist.value = it }
     }
 
     /**
@@ -329,8 +369,15 @@ class VKardViewModel(private val container: AppContainer) : ViewModel() {
                 _events.emit(VKardUiEvent.ShowMessage("Invalid or unsupported .vcf file"))
                 return@launch
             }
+            val qrPayload = withContext(Dispatchers.Default) {
+                nfcBus.updateProfile(imported)
+                VCardSerializer.serialize(imported, VCardTarget.QR_CODE)
+            }
+            _uiState.update { current ->
+                current.copy(profile = imported, qrVCardPayload = qrPayload)
+            }
+            _pendingProfilePersist.value = null
             repo.saveProfile(imported)
-            nfcBus.updateProfile(imported)
             _events.emit(VKardUiEvent.ShowMessage("Imported contact into your V-Kard"))
         }
     }
