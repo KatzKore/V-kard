@@ -244,6 +244,17 @@ fun ShareScreen(
                 if (vis.showWebsite && p.website.isNotBlank()) {
                     SummaryRow("Website", p.website)
                 }
+                if (vis.showAddress && p.address.isNotEmpty()) {
+                    val addressStr = listOf(p.address.city, p.address.state, p.address.country)
+                        .filter { it.isNotBlank() }
+                        .joinToString(", ")
+                    if (addressStr.isNotBlank()) {
+                        SummaryRow("Location", addressStr)
+                    }
+                }
+                if (vis.showBirthday && p.birthday.isNotBlank()) {
+                    SummaryRow("Birthday", p.birthday)
+                }
                 if (vis.showSocials) {
                     p.socials.nonEmptyEntries().forEach { (label, value) ->
                         SummaryRow(label, value)

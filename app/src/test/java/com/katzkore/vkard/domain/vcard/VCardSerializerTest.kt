@@ -44,7 +44,7 @@ class VCardSerializerTest {
                 postalCode = "78701",
                 country = "USA"
             ),
-            birthday = "1994-05-12",
+            birthday = "12/05/1994",
             note = "Line 1\nLine 2; test",
             socials = SocialLinks(
                 linkedin = "janedoe",
@@ -102,7 +102,7 @@ class VCardSerializerTest {
         assertEquals("R&D", parsed.department)
         assertEquals("Austin", parsed.address.city)
         assertEquals("Line 1\nLine 2; test", parsed.note)
-        assertEquals("1994-05-12", parsed.birthday)
+        assertEquals("12/05/1994", parsed.birthday)
     }
 
     @Test

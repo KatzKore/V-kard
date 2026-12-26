@@ -131,7 +131,17 @@ object VCardParser {
                         country = adrParts.getOrNull(6)?.let(::unescapeValue).orEmpty()
                     )
                 }
-                "BDAY" -> birthday = unescapeValue(rawVal)
+                "BDAY" -> {
+                    val rawBday = unescapeValue(rawVal)
+                    birthday = try {
+                        val sdfIn = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                        val sdfOut = java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US)
+                        val date = sdfIn.parse(rawBday)
+                        if (date != null) sdfOut.format(date) else rawBday
+                    } catch (_: Exception) {
+                        rawBday
+                    }
+                }
                 "NOTE" -> note = unescapeValue(rawVal)
             }
         }

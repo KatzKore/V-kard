@@ -97,7 +97,16 @@ object VCardSerializer {
         }
 
         if ((!respectVisibility || vis.showBirthday) && profile.birthday.isNotBlank()) {
-            lines.add("BDAY:${escapeValue(profile.birthday.trim())}")
+            val bdayStr = profile.birthday.trim()
+            val formattedBday = try {
+                val sdfIn = java.text.SimpleDateFormat("dd/MM/yyyy", java.util.Locale.US)
+                val sdfOut = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+                val date = sdfIn.parse(bdayStr)
+                if (date != null) sdfOut.format(date) else bdayStr
+            } catch (_: Exception) {
+                bdayStr
+            }
+            lines.add("BDAY:${escapeValue(formattedBday)}")
         }
 
         if (!respectVisibility || vis.showSocials) {

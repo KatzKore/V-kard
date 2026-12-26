@@ -53,6 +53,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -87,6 +88,12 @@ fun BusinessCardView(
         targetValue = if (isFlipped) 180f else 0f,
         animationSpec = tween(durationMillis = 480),
         label = "cardFlip"
+    )
+
+    val cardAspectRatio by animateFloatAsState(
+        targetValue = if (isFlipped) 0.64f else 1.56f,
+        animationSpec = tween(durationMillis = 480),
+        label = "aspectRatio"
     )
 
     val cornerShape = RoundedCornerShape(theme.cornerRadiusDp.dp)
@@ -129,7 +136,7 @@ fun BusinessCardView(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(1.56f)
+            .aspectRatio(cardAspectRatio)
             .graphicsLayer {
                 this.rotationY = rotationY
                 cameraDistance = 14f * density
@@ -865,24 +872,61 @@ private fun CardBackQrFace(
     angleDeg: Float
 ) {
     val qrBitmap = remember(qrPayload) {
-        QrCodeBitmapGenerator.generate(qrPayload, sizePx = 420)
+        QrCodeBitmapGenerator.generate(qrPayload, sizePx = 600)
     }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(angledGradientBrush(listOf(secondaryColor, primaryColor), angleDeg))
-            .padding(18.dp)
+            .padding(24.dp)
     ) {
-        Row(
+        Column(
             modifier = Modifier.fillMaxSize(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(16.dp)
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.Rounded.QrCode2,
+                        contentDescription = null,
+                        tint = accentColor,
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "SCAN TO CONNECT",
+                        color = accentColor,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.4.sp,
+                        fontFamily = fontFamily
+                    )
+                }
+
+                Text(
+                    text = profile.displayFullName(),
+                    color = textColor,
+                    fontSize = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = fontFamily,
+                    maxLines = 2,
+                    textAlign = TextAlign.Center,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            
             Surface(
-                shape = RoundedCornerShape(16.dp),
+                shape = RoundedCornerShape(20.dp),
                 color = Color.White,
-                modifier = Modifier.size(144.dp)
+                shadowElevation = 12.dp,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
             ) {
                 if (qrBitmap != null) {
                     Image(
@@ -890,46 +934,38 @@ private fun CardBackQrFace(
                         contentDescription = "vCard QR Code",
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(8.dp)
+                            .padding(16.dp)
                     )
                 }
             }
 
             Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 Text(
-                    text = "QR FALLBACK",
-                    color = accentColor,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.Bold,
-                    letterSpacing = 1.5.sp,
-                    fontFamily = fontFamily
-                )
-                Text(
-                    text = profile.displayFullName(),
-                    color = textColor,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
+                    text = "Scan with any camera to instantly save this contact.",
+                    color = textColor.copy(alpha = 0.85f),
+                    fontSize = 13.sp,
+                    lineHeight = 18.sp,
+                    textAlign = TextAlign.Center,
                     fontFamily = fontFamily,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    modifier = Modifier.padding(horizontal = 16.dp)
                 )
-                Text(
-                    text = "Scan with any iPhone or Android camera to save this contact.",
-                    color = textColor.copy(alpha = 0.78f),
-                    fontSize = 11.5.sp,
-                    lineHeight = 15.sp,
-                    fontFamily = fontFamily
-                )
-                Text(
-                    text = "Tap card to flip back",
-                    color = accentColor.copy(alpha = 0.85f),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
-                    fontFamily = fontFamily
-                )
+                
+                Surface(
+                    color = accentColor.copy(alpha = 0.12f),
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = "Tap anywhere to flip",
+                        color = textColor.copy(alpha = 0.9f),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        fontFamily = fontFamily,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                    )
+                }
             }
         }
     }
