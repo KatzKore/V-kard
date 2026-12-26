@@ -1,5 +1,6 @@
 package com.katzkore.vkard.ui.components
 
+import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -51,18 +52,22 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.katzkore.vkard.R
 import com.katzkore.vkard.domain.model.AvatarShape
 import com.katzkore.vkard.domain.model.CardFontStyle
 import com.katzkore.vkard.domain.model.CardLayoutStyle
 import com.katzkore.vkard.domain.model.CardPattern
 import com.katzkore.vkard.domain.model.CardThemeConfig
+import com.katzkore.vkard.domain.model.QrLogoMode
 import com.katzkore.vkard.domain.model.VCardProfile
 import com.katzkore.vkard.ui.QrCodeBitmapGenerator
 import com.katzkore.vkard.ui.theme.toFontFamily
@@ -172,6 +177,7 @@ fun BusinessCardView(
             ) {
                 CardBackQrFace(
                     profile = profile,
+                    theme = theme,
                     qrPayload = qrPayload,
                     primaryColor = primaryColor,
                     secondaryColor = secondaryColor,
@@ -863,6 +869,7 @@ private fun AvatarBadge(
 @Composable
 private fun CardBackQrFace(
     profile: VCardProfile,
+    theme: CardThemeConfig,
     qrPayload: String,
     primaryColor: Color,
     secondaryColor: Color,
@@ -871,8 +878,29 @@ private fun CardBackQrFace(
     fontFamily: androidx.compose.ui.text.font.FontFamily,
     angleDeg: Float
 ) {
-    val qrBitmap = remember(qrPayload) {
-        QrCodeBitmapGenerator.generate(qrPayload, sizePx = 600)
+    val centerLogoBitmap = rememberQrCenterLogo(
+        mode = theme.qrLogoMode,
+        companyLogoPath = profile.companyLogoPath,
+        avatarPath = profile.avatarPath
+    )
+
+    val qrBitmap = remember(
+        qrPayload,
+        theme.qrModuleStyle,
+        theme.qrGradientEnabled,
+        primaryColor,
+        accentColor,
+        centerLogoBitmap
+    ) {
+        QrCodeBitmapGenerator.generate(
+            content = qrPayload,
+            sizePx = 640,
+            moduleStyle = theme.qrModuleStyle,
+            gradientEnabled = theme.qrGradientEnabled,
+            gradientStartColor = primaryColor.toArgb(),
+            gradientEndColor = accentColor.toArgb(),
+            centerLogo = centerLogoBitmap
+        )
     }
 
     Box(
@@ -1047,6 +1075,35 @@ private fun DrawScope.drawCardPattern(pattern: CardPattern, color: Color) {
                     center = center,
                     style = stroke
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun rememberQrCenterLogo(
+    mode: QrLogoMode,
+    companyLogoPath: String?,
+    avatarPath: String?
+): Bitmap? {
+    val context = LocalContext.current
+    return remember(mode, companyLogoPath, avatarPath) {
+        when (mode) {
+            QrLogoMode.VKARD -> {
+                runCatching {
+                    BitmapFactory.decodeResource(context.resources, R.drawable.vkard_logo)
+                }.getOrNull()
+            }
+            QrLogoMode.AUTO -> {
+                val chosenPath = listOf(companyLogoPath, avatarPath)
+                    .firstOrNull { !it.isNullOrBlank() && File(it).exists() }
+                if (chosenPath != null) {
+                    runCatching { BitmapFactory.decodeFile(chosenPath) }.getOrNull()
+                } else {
+                    runCatching {
+                        BitmapFactory.decodeResource(context.resources, R.drawable.vkard_logo)
+                    }.getOrNull()
+                }
             }
         }
     }

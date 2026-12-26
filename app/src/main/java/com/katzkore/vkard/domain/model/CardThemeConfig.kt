@@ -58,6 +58,25 @@ enum class AppThemeMode(val displayName: String) {
 }
 
 /**
+ * Module geometry used when rendering the vCard QR code.
+ */
+@Serializable
+enum class QrModuleStyle(val displayName: String) {
+    SQUARE("Classic"),
+    ROUNDED("Rounded"),
+    DOTS("Dots")
+}
+
+/**
+ * Center emblem mode displayed inside the vCard QR code.
+ */
+@Serializable
+enum class QrLogoMode(val displayName: String) {
+    AUTO("Auto Logo"),
+    VKARD("V-Kard Icon")
+}
+
+/**
  * Curated built-in card theme presets.
  */
 @Serializable
@@ -157,7 +176,10 @@ data class CardThemeConfig(
     val showNfcWaveBadge: Boolean = true,
     val tagline: String = "TAP TO CONNECT",
     val appThemeMode: AppThemeMode = AppThemeMode.DARK,
-    val dynamicSystemColors: Boolean = false
+    val dynamicSystemColors: Boolean = false,
+    val qrModuleStyle: QrModuleStyle = QrModuleStyle.ROUNDED,
+    val qrGradientEnabled: Boolean = true,
+    val qrLogoMode: QrLogoMode = QrLogoMode.VKARD
 ) {
     /**
      * Returns a copy updated with all visual defaults of the chosen [CardPreset].

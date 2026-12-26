@@ -53,6 +53,8 @@ import com.katzkore.vkard.domain.model.CardFontStyle
 import com.katzkore.vkard.domain.model.CardLayoutStyle
 import com.katzkore.vkard.domain.model.CardPattern
 import com.katzkore.vkard.domain.model.CardPreset
+import com.katzkore.vkard.domain.model.QrLogoMode
+import com.katzkore.vkard.domain.model.QrModuleStyle
 import com.katzkore.vkard.ui.components.AppCreditFooter
 import com.katzkore.vkard.ui.components.BusinessCardView
 import com.katzkore.vkard.ui.components.ColorPickerDialog
@@ -412,6 +414,34 @@ private fun StyleTab(
             StudioSwitch("Material You Dynamic App Colors", theme.dynamicSystemColors) { checked ->
                 viewModel.updateTheme { it.copy(dynamicSystemColors = checked) }
             }
+        }
+    }
+
+    StudioPanel {
+        Text("QR Code Style", fontWeight = FontWeight.Bold)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            QrModuleStyle.entries.forEach { style ->
+                FilterChip(
+                    selected = theme.qrModuleStyle == style,
+                    onClick = { viewModel.updateTheme { it.copy(qrModuleStyle = style) } },
+                    label = { Text(style.displayName) }
+                )
+            }
+        }
+
+        Text("QR Center Logo", fontWeight = FontWeight.Bold)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            QrLogoMode.entries.forEach { mode ->
+                FilterChip(
+                    selected = theme.qrLogoMode == mode,
+                    onClick = { viewModel.updateTheme { it.copy(qrLogoMode = mode) } },
+                    label = { Text(mode.displayName) }
+                )
+            }
+        }
+
+        StudioSwitch("Gradient QR Colors", theme.qrGradientEnabled) { checked ->
+            viewModel.updateTheme { it.copy(qrGradientEnabled = checked) }
         }
     }
 }
