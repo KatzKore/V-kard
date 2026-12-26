@@ -18,8 +18,8 @@ android {
         applicationId = "com.katzkore.vkard"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -35,6 +35,9 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            ndk {
+                debugSymbolLevel = "FULL"
+            }
             // Uses debug signing locally only if no release keystore is configured;
             // replace with a release keystore in local signingConfigs before Play upload.
             signingConfig = signingConfigs.getByName("debug")
